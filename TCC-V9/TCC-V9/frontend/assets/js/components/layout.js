@@ -152,7 +152,7 @@ document.addEventListener("DOMContentLoaded", async () => {
               </a>
               <button class="logout-button" type="button">Sair</button>`
             : `<a class="account-link" href="/entrar">Entrar</a>
-              <a class="btn-principal compact" href="/cadastro">Criar conta ↗</a>`
+              <a class="btn-principal compact" href="/cadastro">Criar conta </a>`
         }
       </div>
     </div>`;

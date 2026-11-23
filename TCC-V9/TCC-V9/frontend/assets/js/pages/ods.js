@@ -19,7 +19,8 @@ const dadosODS = {
     17: { titulo: "Parcerias e Meios de Implementação", desc: "Fortalecer os meios de implementação e revitalizar a parceria global para o desenvolvimento sustentável.", img: "/assets/img/ods17.png" }
 };
 
-// LÓGICA DO CARROSSEL INFINITO
+
+// LÓGICA DO CARROSSEL MANUAL
 document.addEventListener("DOMContentLoaded", () => {
     const container = document.getElementById("odsContainer");
     const grid = container ? container.querySelector(".ods-grid") : null;
@@ -28,101 +29,68 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (!container || !grid) return;
 
-    // Duplica os cards para criar a esteira contínua
-    const originalCards = Array.from(grid.children);
-    originalCards.forEach(card => {
-        const clone = card.cloneNode(true);
-        grid.appendChild(clone);
-    });
+    // Distância percorrida ao clicar nas setas
+    const distanciaRolagem = 260;
 
-    let isDown = false;
-    let startX;
-    let scrollLeft;
-    let autoScrollSpeed = 0.8;
-    let isHovered = false;
-    let isClickScrolling = false;
-    let clickTimeout;
-
-    // Normaliza a posição de rolagem caso ultrapasse a metade
-    function checarLoop() {
-        const halfWidth = grid.scrollWidth / 2;
-        if (container.scrollLeft >= halfWidth) {
-            container.scrollLeft -= halfWidth;
-        } else if (container.scrollLeft <= 0) {
-            container.scrollLeft += halfWidth;
-        }
-    }
-
-    // Animação Contínua
-    function autoScroll() {
-        if (!document.hidden && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && !isDown && !isHovered && !isClickScrolling) {
-            container.scrollLeft += autoScrollSpeed;
-            checarLoop();
-        }
-        requestAnimationFrame(autoScroll);
-    }
-    requestAnimationFrame(autoScroll);
-
-    // Pausa ao passar o mouse por cima
-    container.addEventListener("mouseenter", () => isHovered = true);
-    container.addEventListener("mouseleave", () => {
-        isHovered = false;
-        isDown = false;
-    });
-
-    // Função de auxílio para o clique dos botões
-    function rolarPorBotao(distancia) {
-        isClickScrolling = true;
-        clearTimeout(clickTimeout);
-
-        checarLoop();
-        container.scrollBy({ left: distancia, behavior: "smooth" });
-
-        // Libera a auto-rolagem após o término da transição do clique
-        clickTimeout = setTimeout(() => {
-            checarLoop();
-            isClickScrolling = false;
-        }, 350);
-    }
-
-    // Ações das Setas
+    // Botão próximo
     if (nextBtn) {
         nextBtn.addEventListener("click", (e) => {
             e.preventDefault();
-            rolarPorBotao(260);
+
+            container.scrollBy({
+                left: distanciaRolagem,
+                behavior: "smooth"
+            });
         });
     }
 
+    // Botão anterior
     if (prevBtn) {
         prevBtn.addEventListener("click", (e) => {
             e.preventDefault();
-            if (container.scrollLeft <= 10) {
-                container.scrollLeft += grid.scrollWidth / 2;
-            }
-            rolarPorBotao(-260);
+
+            container.scrollBy({
+                left: -distanciaRolagem,
+                behavior: "smooth"
+            });
         });
     }
 
-    // Arrastar com Rato / Touch
+    // Arrastar com o mouse
+    let isDown = false;
+    let startX;
+    let scrollLeft;
+
     container.addEventListener("mousedown", (e) => {
         isDown = true;
-        startX = e.pageX - container.offsetLeft;
+        startX = e.pageX;
         scrollLeft = container.scrollLeft;
+
+        container.style.cursor = "grabbing";
     });
 
-    container.addEventListener("mouseup", () => isDown = false);
+    container.addEventListener("mouseup", () => {
+        isDown = false;
+        container.style.cursor = "grab";
+    });
+
+    container.addEventListener("mouseleave", () => {
+        isDown = false;
+        container.style.cursor = "grab";
+    });
 
     container.addEventListener("mousemove", (e) => {
         if (!isDown) return;
+
         e.preventDefault();
-        const x = e.pageX - container.offsetLeft;
+
+        const x = e.pageX;
         const walk = (x - startX) * 1.5;
+
         container.scrollLeft = scrollLeft - walk;
-        checarLoop();
     });
 });
 
-// MODAL DE INFORMAÇÕES
 function abrirModalODS(numero) {
     const ods = dadosODS[numero];
     if (!ods) return;

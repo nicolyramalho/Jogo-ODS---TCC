@@ -225,13 +225,13 @@
     gap: 32px;
     padding: 30px;
     background: #f4f8ee;
-    border: 2px solid #d6e6c5;
+    border: 2px solid #949f88;
     border-radius: 26px
 }
 
 .game-preview:nth-child(2) {
-    background: #fff6db;
-    border-color: #f0dfaa
+    background: #def3ff;
+    border-color: #39586a
 }
 
 .game-preview:nth-child(3) {
@@ -241,6 +241,8 @@
 
 .game-preview-media {
     margin: 0;
+    display: flex;
+    justify-content: center;
     min-width: 0
 }
 
@@ -264,7 +266,8 @@
     border: 2px dashed #a6b99b;
     border-radius: 18px;
     background: #ffffffa8;
-    color: #536b4c
+    color: #536b4c;
+    width: 90%;
 }
 
 .game-preview-placeholder>span:first-child {
@@ -283,7 +286,7 @@
 }
 
 .game-preview-copy h3 {
-    font-size: 1.6rem;
+    font-size: 1.4rem;
     margin: 10px 0
 }
 
@@ -292,7 +295,7 @@
 }
 
 .game-preview-copy p {
-    line-height: 1.7
+    line-height: 1.5
 }
 
 .preview-badge {
@@ -317,7 +320,7 @@
     line-height: 1.7
 }
 
-@media(max-width:800px) {
+@media(max-width: 1150px) {
     .game-preview {
         grid-template-columns: 1fr
     }
@@ -328,6 +331,10 @@
 
     .time-container {
         grid-template-columns: repeat(auto-fit, minmax(220px, 1fr))
+    }
+
+    .game-preview-placeholder {
+        width: 80%;
     }
 }
 
