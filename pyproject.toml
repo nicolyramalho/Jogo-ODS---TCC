@@ -1,2 +1,2 @@
 [tool.vercel]
-entrypoint = "TCC-V9.TCC-V9.backend.run:app"
+entrypoint = "app:app"
