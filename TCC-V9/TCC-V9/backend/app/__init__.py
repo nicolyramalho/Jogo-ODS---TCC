@@ -1,4 +1,5 @@
 """Fábrica Flask: API, autenticação, transações e frontend na mesma origem."""
+import os
 import secrets
 from pathlib import Path
 from flask import Flask, request, session, jsonify
@@ -6,25 +7,38 @@ from werkzeug.exceptions import HTTPException, BadRequest, Forbidden
 from config import Config
 from .models.database import connection, init_db, close_db
 
+
 def create_app(test_config=None):
     app = Flask(__name__, static_folder=None)
     app.config.from_object(Config)
     if test_config:
         app.config.update(test_config)
-    if not app.config['SECRET_KEY']:
-        key_path = Path(app.config['DATABASE']).parent / '.secret_key'
-        key_path.parent.mkdir(parents=True, exist_ok=True)
-        if not key_path.exists():
-            try:
-                with key_path.open('x') as file:
-                    file.write(secrets.token_hex(32))
-                key_path.chmod(0o600)
-            except FileExistsError:
-                pass
-        app.config['SECRET_KEY'] = key_path.read_text().strip()
+
+    # Na Vercel, o sistema de arquivos do código é somente leitura; só /tmp permite escrita
+    if os.environ.get('VERCEL') and app.config.get('DATABASE'):
+        db_path = Path(str(app.config['DATABASE']))
+        if not str(db_path).startswith('/tmp'):
+            app.config['DATABASE'] = str(Path('/tmp') / db_path.name)
+
+    if not app.config.get('SECRET_KEY'):
+        if os.environ.get('VERCEL'):
+            app.config['SECRET_KEY'] = secrets.token_hex(32)
+        else:
+            key_path = Path(app.config['DATABASE']).parent / '.secret_key'
+            key_path.parent.mkdir(parents=True, exist_ok=True)
+            if not key_path.exists():
+                try:
+                    with key_path.open('x') as file:
+                        file.write(secrets.token_hex(32))
+                    key_path.chmod(0o600)
+                except FileExistsError:
+                    pass
+            app.config['SECRET_KEY'] = key_path.read_text().strip()
+
     app.teardown_appcontext(close_db)
     with app.app_context():
         init_db()
+
     from .routes import auth, classes, users, tasks, games, api, web
     for module in (auth, classes, users, tasks, games, api, web):
         app.register_blueprint(module.bp)
@@ -59,4 +73,5 @@ def create_app(test_config=None):
     def unexpected(error):
         app.logger.exception('Falha ao processar solicitação')
         return jsonify(error='Não foi possível concluir a operação. Tente novamente.'), 500
+
     return app
